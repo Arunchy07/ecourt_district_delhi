@@ -1,0 +1,147 @@
+# Delhi High Court Cause List Scraper
+A web application for searching and viewing cause lists from the Delhi High Court website with an intuitive interface and PDF export capabilities.
+
+
+# ✨ Features
+🔍 Smart Search: Search cause lists by court complex, court number, date, and case type
+
+📄 Case Details: View detailed information for individual cases
+
+📱 Responsive Design: Works perfectly on desktop, tablet, and mobile devices
+
+📄 PDF Export: Download case lists and individual case details as PDF files
+
+🔄 Real-time Updates: Live captcha verification and dynamic court loading
+
+🎨 Modern UI: Professional Delhi High Court themed interface
+
+# 🚀 Quick Start
+Prerequisites
+Python 3.7 or higher
+
+pip (Python package manager)
+
+# Installation
+Clone the repository
+
+bash
+git clone https://github.com/Arunchy07/ecourt_district_delhi.git
+cd ecourt_district_delhi
+Install required packages
+
+bash
+pip install flask requests beautifulsoup4
+Run the application
+
+bash
+python app.py
+Open your browser
+Navigate to http://localhost:5000
+
+# 📖 Usage
+Searching for Cases
+Select Court Complex: Choose from available court complexes
+
+Choose Court Number: Select specific court number (loads automatically)
+
+Pick Date: Select the cause list date
+
+Case Type: Choose between Civil or Criminal cases
+
+Enter Captcha: Complete the security verification
+
+Search: Click "Search Cases" to get results
+
+Viewing Case Details
+Click the "View" button next to any case in the results
+
+See comprehensive case information including:
+
+Case details and status
+
+Parties involved (petitioners/respondents)
+
+Case history and hearing dates
+
+Orders and judgments
+
+Transfer details
+
+Exporting Data
+Download Case List PDF: Export all search results as PDF
+
+Download Case Details PDF: Export individual case information as PDF
+
+# 🛠️ Technology Stack
+Backend: Python, Flask
+
+Frontend: HTML5, CSS3, JavaScript, Bootstrap 5
+
+Web Scraping: BeautifulSoup4, Requests
+
+PDF Generation: jsPDF (client-side)
+
+Icons: Font Awesome 6
+
+# 📁 Project Structure
+text
+delhi-highcourt-scraper/
+│
+├── app.py                 # Main Flask application
+├── templates/
+│   └── index.html        # Main web interface
+├── README.md             # Project documentation
+└── requirements.txt      # Python dependencies
+🔧 API Endpoints
+GET / - Main application interface
+
+GET /api/init - Initialize court complexes and captcha
+
+POST /api/court-lists - Get court numbers for selected complex
+
+GET /api/refresh-captcha - Refresh captcha image
+
+POST /api/search - Search for cause lists
+
+POST /api/case-details - Get detailed case information
+
+# ⚠️ Important Notes
+This tool is for informational purposes only
+
+Always verify information with official court records
+
+The application respects court website terms of service
+
+Data is fetched in real-time from official sources
+
+No data is stored permanently on the server
+
+# 🤝 Contributing
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+Fork the project
+
+Create your feature branch (git checkout -b feature/AmazingFeature)
+
+Commit your changes (git commit -m 'Add some AmazingFeature')
+
+Push to the branch (git push origin feature/AmazingFeature)
+
+Open a Pull Request
+
+# 📄 License
+This project is for educational and informational purposes. Please ensure compliance with the Delhi High Court's terms of service when using this application.
+
+# 🆘 Support
+If you encounter any issues:
+
+Check that all dependencies are installed
+
+Verify your internet connection
+
+Ensure the Delhi High Court website is accessible
+
+Check the browser console for any error messages
+
+# 📞 Contact
+For questions or support, please open an issue on GitHub.

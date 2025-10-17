@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delhi High Court - Cause List Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Add PDF generation libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #1a472a;
+            --secondary-color: #2e8b57;
+            --accent-color: #d4af37;
+            --light-bg: #f8f9fa;
+            --dark-text: #2c3e50;
+            --light-text: #6c757d;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: var(--dark-text);
+        }
+        
+        .court-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 2rem 0;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .court-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://th.bing.com/th/id/R.39711d7063771891330cebc8bea872e5?rik=Ks8AdZMDavnV0Q&riu=http%3a%2f%2fwww.myvisitinghours.org%2fpics%2f627.jpg&ehk=nIpQILsT%2fgFCnkFFFoDRED63pRPaJ5t1SyY7y6Xqc4E%3d&risl=&pid=ImgRaw&r=0') center/cover;
+            opacity: 0.1;
+        }
+        
+        .main-title {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+        
+        .logo-container {
+            background: white;
+            border-radius: 50%;
+            width: 100px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            border: 3px solid var(--accent-color);
+        }
+        
+        .logo-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+        }
+        
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 1.5rem;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+        
+        .card-header {
+            border-radius: 15px 15px 0 0 !important;
+            padding: 1.25rem;
+            font-weight: 600;
+            border: none;
+        }
+        
+        .bg-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%) !important;
+        }
+        
+        .bg-success {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%) !important;
+        }
+        
+        .bg-info {
+            background: linear-gradient(135deg, #2980b9 0%, #3498db 100%) !important;
+        }
+        
+        .form-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--accent-color);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .form-section h6 {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .form-label {
+            font-weight: 500;
+            color: var(--dark-text);
+            margin-bottom: 0.5rem;
+        }
+        
+        .required-field::after {
+            content: " *";
+            color: #e74c3c;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            padding: 0.75rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 0.2rem rgba(46, 139, 87, 0.25);
+        }
+        
+        .btn {
+            border-radius: 8px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+        
+        .captcha-img {
+            border: 2px solid #e9ecef;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .case-table {
+            margin-top: 20px;
+        }
+        
+        .table th {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border: none;
+            padding: 1rem;
+            font-weight: 600;
+        }
+        
+        .table td {
+            padding: 1rem;
+            vertical-align: middle;
+            border-color: #f1f3f4;
+        }
+        
+        .table-striped tbody tr:nth-of-type(odd) {
+            background-color: rgba(248, 249, 250, 0.5);
+        }
+        
+        .badge {
+            border-radius: 6px;
+            padding: 0.5rem 0.75rem;
+            font-weight: 500;
+        }
+        
+        .loading {
+            display: none;
+        }
+        
+        .court-option {
+            padding: 8px 12px;
+        }
+        
+        .optgroup-label {
+            font-weight: bold;
+            background-color: #e9ecef;
+            padding: 8px 12px;
+            color: #495057;
+        }
+        
+        .debug-info {
+            font-size: 0.8rem;
+            color: var(--light-text);
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1rem;
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        .court-loading {
+            color: var(--secondary-color);
+            font-style: italic;
+        }
+        
+        .case-details-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--accent-color);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .case-details-section h6 {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 2px solid #f1f3f4;
+            padding-bottom: 0.5rem;
+        }
+        
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .stat-card {
+            text-align: center;
+            padding: 1.5rem;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: var(--light-text);
+            font-size: 0.9rem;
+        }
+        
+        .footer {
+            background: var(--primary-color);
+            color: white;
+            padding: 2rem 0;
+            margin-top: 3rem;
+            border-radius: 20px 20px 0 0;
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% { transform: translate(0, 0px); }
+            50% { transform: translate(0, 10px); }
+            100% { transform: translate(0, -0px); }
+        }
+        
+        .feature-highlight {
+            border: 2px solid var(--accent-color);
+            background: linear-gradient(135deg, #fff9e6 0%, #fff 100%);
+        }
+        
+        .search-animation {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .search-animation::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Section -->
+    <div class="court-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <div class="logo-container floating">
+                        <i class="fas fa-balance-scale logo-icon"></i>
+                    </div>
+                </div>
+                <div class="col-md-8 text-center">
+                    <h1 class="main-title">DELHI HIGH COURT</h1>
+                    <p class="subtitle">Justice, Equity, and Good Conscience</p>
+                    <h2 class="subtitle mt-3"><i class="fas fa-gavel"></i> Cause List Search Portal</h2>
+                </div>
+                <div class="col-md-2 text-center">
+                    <div class="logo-container floating" style="animation-delay: 0.5s;">
+                        <i class="fas fa-landmark logo-icon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mt-5">
+        <!-- Stats Section -->
+        <div class="row mb-5">
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="feature-icon mx-auto">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <div class="stat-number" id="totalSearches">1,247</div>
+                    <div class="stat-label">Cases Searched Today</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="feature-icon mx-auto">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="stat-number" id="activeCases">5,892</div>
+                    <div class="stat-label">Active Cases</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="feature-icon mx-auto">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-number" id="dailyUsers">324</div>
+                    <div class="stat-label">Daily Users</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="feature-icon mx-auto">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-number">99.7%</div>
+                    <div class="stat-label">System Uptime</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-12">
+                <!-- Search Form Card -->
+                <div class="card search-animation">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-search me-2"></i> Search Cause List</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="searchForm">
+                            <!-- Court Selection Section -->
+                            <div class="form-section feature-highlight">
+                                <h6><i class="fas fa-building text-primary"></i> Court Selection</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="courtComplex" class="form-label required-field">
+                                                <i class="fas fa-landmark me-2"></i>Court Complex
+                                            </label>
+                                            <select class="form-select" id="courtComplex" required>
+                                                <option value="">Loading court complexes...</option>
+                                            </select>
+                                            <div class="form-text">
+                                                <i class="fas fa-info-circle me-1"></i> Select the court complex first to load available courts
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="courtNumber" class="form-label required-field">
+                                                <i class="fas fa-gavel me-2"></i>Court Number
+                                            </label>
+                                            <select class="form-select" id="courtNumber" required disabled>
+                                                <option value="">Please select court complex first</option>
+                                            </select>
+                                            <div id="courtLoading" class="court-loading mt-1" style="display: none;">
+                                                <i class="fas fa-spinner fa-spin me-2"></i> Loading courts...
+                                            </div>
+                                            <div class="form-text">
+                                                <i class="fas fa-info-circle me-1"></i> Court numbers will load after selecting court complex
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Date and Case Type Section -->
+                            <div class="form-section">
+                                <h6><i class="fas fa-calendar-alt text-primary"></i> Date & Case Type</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="causeListDate" class="form-label required-field">
+                                                <i class="fas fa-calendar-day me-2"></i>Cause List Date
+                                            </label>
+                                            <input type="date" class="form-control" id="causeListDate" required>
+                                            <div class="form-text">
+                                                <i class="fas fa-info-circle me-1"></i> Select the date for the cause list
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label required-field">
+                                                <i class="fas fa-balance-scale me-2"></i>Case Type
+                                            </label>
+                                            <div class="mt-2">
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="radio" name="caseType" id="civil" value="2" checked>
+                                                    <label class="form-check-label" for="civil">
+                                                        <i class="fas fa-balance-scale me-1"></i> Civil
+                                                    </label>
+                                                </div>
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="radio" name="caseType" id="criminal" value="3">
+                                                    <label class="form-check-label" for="criminal">
+                                                        <i class="fas fa-gavel me-1"></i> Criminal
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Captcha Section -->
+                            <div class="form-section">
+                                <h6><i class="fas fa-shield-alt text-primary"></i> Security Verification</h6>
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <div class="mb-3">
+                                            <label for="captchaInput" class="form-label required-field">
+                                                <i class="fas fa-robot me-2"></i>Please Enter the Captcha
+                                            </label>
+                                            <div class="d-flex align-items-center">
+                                                <div class="border rounded p-3 me-3 bg-light">
+                                                    <img id="captchaImage" src="" alt="Captcha" class="captcha-img" style="height: 60px; min-width: 150px;">
+                                                </div>
+                                                <div class="flex-grow-1">
+                                                    <input type="text" class="form-control form-control-lg" id="captchaInput" 
+                                                           placeholder="Enter captcha text" required maxlength="10">
+                                                    <div class="mt-2">
+                                                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="refreshCaptcha()">
+                                                            <i class="fas fa-redo me-1"></i> Refresh Captcha
+                                                        </button>
+                                                        <span class="text-muted ms-2">
+                                                            <i class="fas fa-eye me-1"></i>Can't read? Refresh for a new one
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="text-center mt-4">
+                                <button type="submit" class="btn btn-success btn-lg me-3 pulse">
+                                    <i class="fas fa-search me-2"></i> Search Cases
+                                </button>
+                                <button type="reset" class="btn btn-outline-secondary btn-lg">
+                                    <i class="fas fa-undo me-2"></i> Reset Form
+                                </button>
+                            </div>
+                        </form>
+                        
+                        <!-- Loading Spinner -->
+                        <div id="loadingSpinner" class="loading text-center mt-4">
+                            <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-3 text-muted">
+                                <i class="fas fa-sync fa-spin me-2"></i>Searching for cases. This may take a few moments...
+                            </p>
+                        </div>
+                        
+                        <!-- Error Alert -->
+                        <div id="errorAlert" class="alert alert-danger mt-3" style="display: none;"></div>
+
+                        <!-- Debug Info -->
+                        <div id="debugInfo" class="debug-info mt-3" style="display: none;"></div>
+                    </div>
+                </div>
+                
+                <!-- Results Section -->
+                <div id="resultsSection" class="mt-4" style="display: none;">
+                    <div class="card">
+                        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-list me-2"></i> Search Results</h5>
+                            <div>
+                                <button id="downloadPdf" class="btn btn-light btn-sm me-2">
+                                    <i class="fas fa-download me-1"></i> Download PDF
+                                </button>
+                                <span class="badge bg-warning text-dark" id="resultsCount">0 cases</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="resultsSummary" class="alert alert-info mb-3">
+                                <i class="fas fa-info-circle me-2"></i>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-striped table-bordered case-table">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th><i class="fas fa-hashtag me-1"></i>Serial No</th>
+                                            <th><i class="fas fa-file-contract me-1"></i>Case Type/Number</th>
+                                            <th><i class="fas fa-users me-1"></i>Party Name</th>
+                                            <th><i class="fas fa-user-tie me-1"></i>Advocate</th>
+                                            <th><i class="fas fa-gavel me-1"></i>Hearing Type</th>
+                                            <th><i class="fas fa-cogs me-1"></i>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="resultsTable">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Details Section -->
+                <div id="caseDetailsSection" class="mt-4" style="display: none;">
+                    <div class="card">
+                        <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-file-alt me-2"></i> Case Details</h5>
+                            <div>
+                                <button id="downloadCasePdf" class="btn btn-light btn-sm me-2">
+                                    <i class="fas fa-download me-1"></i> Download Case PDF
+                                </button>
+                                <button id="backToResults" class="btn btn-light btn-sm">
+                                    <i class="fas fa-arrow-left me-1"></i> Back to Results
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="caseDetailsContent">
+                                <!-- Case details will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="row mt-5">
+            <div class="col-md-4">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <div class="feature-icon mx-auto bg-primary">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <h5 class="card-title">Fast Search</h5>
+                        <p class="card-text">Quickly search through thousands of cases with our optimized search algorithm.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <div class="feature-icon mx-auto bg-success">
+                            <i class="fas fa-file-pdf"></i>
+                        </div>
+                        <h5 class="card-title">PDF Export</h5>
+                        <p class="card-text">Download case lists and details in PDF format for offline reference.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <div class="feature-icon mx-auto bg-info">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <h5 class="card-title">Mobile Friendly</h5>
+                        <p class="card-text">Access the portal from any device with our responsive design.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="fas fa-balance-scale me-2"></i>Delhi High Court</h5>
+                    <p>Ensuring justice and upholding the rule of law since 1966.</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <p>&copy; 2024 Delhi High Court. All rights reserved.</p>
+                    <p>Designed with <i class="fas fa-heart text-danger"></i> for the people of India</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentCases = [];
+        let hiddenFields = {};
+        let captchaData = {};
+        let currentCaseDetails = null;
+        
+        // Initialize form
+        document.addEventListener('DOMContentLoaded', function() {
+            loadInitialData();
+            // Set default date to today
+            const today = new Date();
+            document.getElementById('causeListDate').valueAsDate = today;
+            
+            // Add event listener for court complex change
+            document.getElementById('courtComplex').addEventListener('change', function() {
+                const courtComplex = this.value;
+                const caseType = document.querySelector('input[name="caseType"]:checked').value;
+                
+                if (courtComplex) {
+                    loadCourtNumbers(courtComplex, caseType);
+                } else {
+                    // Reset court number dropdown
+                    const courtNumberSelect = document.getElementById('courtNumber');
+                    courtNumberSelect.innerHTML = '<option value="">Please select court complex first</option>';
+                    courtNumberSelect.disabled = true;
+                }
+            });
+            
+            // Add event listener for case type change to reload courts
+            document.querySelectorAll('input[name="caseType"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const courtComplex = document.getElementById('courtComplex').value;
+                    if (courtComplex) {
+                        loadCourtNumbers(courtComplex, this.value);
+                    }
+                });
+            });
+
+            // Add event listeners for buttons
+            document.getElementById('downloadPdf').addEventListener('click', function() {
+                if (currentCases.length === 0) {
+                    alert('No cases to download');
+                    return;
+                }
+                generateCaseListPDF();
+            });
+
+            document.getElementById('downloadCasePdf').addEventListener('click', function() {
+                if (!currentCaseDetails) {
+                    alert('No case details to download');
+                    return;
+                }
+                generateCaseDetailsPDF();
+            });
+
+            document.getElementById('backToResults').addEventListener('click', function() {
+                document.getElementById('caseDetailsSection').style.display = 'none';
+                document.getElementById('resultsSection').style.display = 'block';
+            });
+
+            // Animate stats
+            animateStats();
+        });
+
+        function animateStats() {
+            const stats = {
+                totalSearches: 1247,
+                activeCases: 5892,
+                dailyUsers: 324
+            };
+
+            Object.keys(stats).forEach(statId => {
+                const element = document.getElementById(statId);
+                if (element) {
+                    let current = 0;
+                    const target = stats[statId];
+                    const increment = target / 50;
+                    const timer = setInterval(() => {
+                        current += increment;
+                        if (current >= target) {
+                            current = target;
+                            clearInterval(timer);
+                        }
+                        element.textContent = Math.floor(current).toLocaleString();
+                    }, 50);
+                }
+            });
+        }
+        
+        async function loadInitialData() {
+            showDebugInfo('Loading initial data...');
+            try {
+                const response = await fetch('/api/init');
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Populate court complexes
+                    const complexSelect = document.getElementById('courtComplex');
+                    complexSelect.innerHTML = '<option value="">Select Court Complex</option>';
+                    data.court_complexes.forEach(complex => {
+                        const option = document.createElement('option');
+                        option.value = complex.value;
+                        option.textContent = complex.text;
+                        complexSelect.appendChild(option);
+                    });
+                    
+                    // Store hidden fields and captcha data
+                    hiddenFields = data.hidden_fields || {};
+                    captchaData = data.captcha_data || {};
+                    
+                    // Load captcha
+                    if (data.captcha_data && data.captcha_data.captcha_image) {
+                        document.getElementById('captchaImage').src = 'data:image/jpeg;base64,' + data.captcha_data.captcha_image;
+                    }
+                    
+                    showDebugInfo(`Loaded ${data.court_complexes.length} court complexes`);
+                } else {
+                    showError('Failed to load initial data: ' + data.error);
+                }
+            } catch (error) {
+                showError('Error loading initial data: ' + error.message);
+            }
+        }
+        
+        async function loadCourtNumbers(courtComplex, causeType) {
+            showDebugInfo(`Loading court numbers for complex: ${courtComplex}, type: ${causeType}`);
+            
+            const courtNumberSelect = document.getElementById('courtNumber');
+            const courtLoading = document.getElementById('courtLoading');
+            
+            // Show loading state
+            courtNumberSelect.disabled = true;
+            courtNumberSelect.innerHTML = '<option value="">Loading courts...</option>';
+            courtLoading.style.display = 'block';
+            
+            try {
+                const requestData = {
+                    court_complex: courtComplex,
+                    cause_type: parseInt(causeType),
+                    hidden_fields: hiddenFields,
+                    captcha_data: captchaData
+                };
+                
+                const response = await fetch('/api/court-lists', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    populateCourtNumbers(data.courts);
+                    showDebugInfo(`Loaded ${data.courts.length} court numbers for selected complex`);
+                } else {
+                    courtNumberSelect.innerHTML = '<option value="">Error loading courts: ' + data.error + '</option>';
+                    showDebugInfo('Error loading courts: ' + data.error);
+                }
+                
+                courtNumberSelect.disabled = false;
+            } catch (error) {
+                courtNumberSelect.innerHTML = '<option value="">Error loading courts</option>';
+                showError('Error loading court numbers: ' + error.message);
+                showDebugInfo('Error loading court numbers');
+            } finally {
+                courtLoading.style.display = 'none';
+            }
+        }
+        
+        function populateCourtNumbers(courts) {
+            const courtSelect = document.getElementById('courtNumber');
+            
+            courtSelect.innerHTML = '<option value="">Select Court Number</option>';
+            
+            if (!courts || courts.length === 0) {
+                courtSelect.innerHTML = '<option value="">No court numbers available</option>';
+                return;
+            }
+            
+            // Group courts by their group
+            const groupedCourts = {};
+            courts.forEach(court => {
+                const group = court.group || 'General';
+                if (!groupedCourts[group]) {
+                    groupedCourts[group] = [];
+                }
+                groupedCourts[group].push(court);
+            });
+            
+            // Create optgroups and options
+            Object.keys(groupedCourts).forEach(groupName => {
+                const optgroup = document.createElement('optgroup');
+                optgroup.label = groupName;
+                optgroup.className = 'optgroup-label';
+                
+                groupedCourts[groupName].forEach(court => {
+                    const option = document.createElement('option');
+                    option.value = court.value;
+                    option.textContent = court.text;
+                    option.className = 'court-option';
+                    option.title = court.text; // Show full text on hover
+                    optgroup.appendChild(option);
+                });
+                
+                courtSelect.appendChild(optgroup);
+            });
+            
+            courtSelect.disabled = false;
+        }
+        
+        async function refreshCaptcha() {
+            showDebugInfo('Refreshing captcha...');
+            try {
+                const response = await fetch('/api/refresh-captcha');
+                const data = await response.json();
+                
+                if (data.success) {
+                    if (data.captcha_data && data.captcha_data.captcha_image) {
+                        document.getElementById('captchaImage').src = 'data:image/jpeg;base64,' + data.captcha_data.captcha_image;
+                    }
+                    // Update captcha data and hidden fields
+                    captchaData = data.captcha_data || {};
+                    hiddenFields = data.hidden_fields || {};
+                    
+                    // Clear captcha input
+                    document.getElementById('captchaInput').value = '';
+                    
+                    showDebugInfo('Captcha refreshed successfully');
+                    
+                    // Reload court numbers if a complex is selected
+                    const courtComplex = document.getElementById('courtComplex').value;
+                    const caseType = document.querySelector('input[name="caseType"]:checked').value;
+                    if (courtComplex) {
+                        loadCourtNumbers(courtComplex, caseType);
+                    }
+                } else {
+                    showError('Failed to refresh captcha: ' + data.error);
+                }
+            } catch (error) {
+                showError('Error refreshing captcha: ' + error.message);
+            }
+        }
+
+        // Enhanced court loading with better error handling
+        async function loadCourtNumbers(courtComplex, causeType) {
+            showDebugInfo(`Loading court numbers for complex: ${courtComplex}, type: ${causeType}`);
+            
+            const courtNumberSelect = document.getElementById('courtNumber');
+            const courtLoading = document.getElementById('courtLoading');
+            
+            // Show loading state
+            courtNumberSelect.disabled = true;
+            courtNumberSelect.innerHTML = '<option value="">Loading courts...</option>';
+            courtLoading.style.display = 'block';
+            
+            try {
+                const requestData = {
+                    court_complex: courtComplex,
+                    cause_type: parseInt(causeType),
+                    hidden_fields: hiddenFields,
+                    captcha_data: captchaData
+                };
+                
+                const response = await fetch('/api/court-lists', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    if (data.courts && data.courts.length > 0) {
+                        populateCourtNumbers(data.courts);
+                        showDebugInfo(`Loaded ${data.courts.length} court numbers for selected complex`);
+                        
+                        // Show debug info if available
+                        if (data.debug_info) {
+                            showDebugInfo(`Debug: ${JSON.stringify(data.debug_info)}`);
+                        }
+                    } else {
+                        courtNumberSelect.innerHTML = '<option value="">No courts available for this selection</option>';
+                        showDebugInfo('No courts found for the selected complex and case type');
+                    }
+                } else {
+                    courtNumberSelect.innerHTML = '<option value="">Error loading courts: ' + data.error + '</option>';
+                    showDebugInfo('Error loading courts: ' + data.error);
+                }
+                
+                courtNumberSelect.disabled = false;
+            } catch (error) {
+                courtNumberSelect.innerHTML = '<option value="">Network error loading courts</option>';
+                showError('Error loading court numbers: ' + error.message);
+                showDebugInfo('Network error loading court numbers');
+            } finally {
+                courtLoading.style.display = 'none';
+            }
+        }
+        
+        // Handle form submission
+        document.getElementById('searchForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const courtComplex = document.getElementById('courtComplex').value;
+            const courtNumber = document.getElementById('courtNumber').value;
+            const causeListDate = document.getElementById('causeListDate').value;
+            const caseType = document.querySelector('input[name="caseType"]:checked').value;
+            const captcha = document.getElementById('captchaInput').value;
+            
+            if (!courtComplex || !courtNumber || !causeListDate || !captcha) {
+                showError('Please fill in all required fields');
+                return;
+            }
+            
+            const formData = {
+                court_complex: courtComplex,
+                court_number: courtNumber,
+                cause_list_date: causeListDate,
+                case_type: caseType,
+                captcha: captcha,
+                hidden_fields: hiddenFields,
+                ...captchaData
+            };
+            
+            await searchCases(formData);
+        });
+        
+        async function searchCases(formData) {
+            showLoading(true);
+            hideError();
+            hideResults();
+            
+            showDebugInfo('Sending search request...');
+            
+            try {
+                const response = await fetch('/api/search', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentCases = data.cases;
+                    displayResults(data.cases, data.summary);
+                    showDebugInfo(`Search completed: ${data.summary}`);
+                } else {
+                    showError('Search failed: ' + data.error);
+                    showDebugInfo('Search failed: ' + data.error);
+                    // Refresh captcha on failure
+                    refreshCaptcha();
+                }
+            } catch (error) {
+                showError('Error during search: ' + error.message);
+                showDebugInfo('Network error during search');
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        function displayResults(cases, summary) {
+            const resultsSection = document.getElementById('resultsSection');
+            const resultsTable = document.getElementById('resultsTable');
+            const resultsSummary = document.getElementById('resultsSummary');
+            const resultsCount = document.getElementById('resultsCount');
+            
+            resultsSummary.innerHTML = `<strong>${summary}</strong>`;
+            resultsCount.textContent = `${cases.length} cases`;
+            resultsTable.innerHTML = '';
+            
+            if (cases.length === 0) {
+                resultsTable.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No cases found for the selected criteria</td></tr>';
+            } else {
+                cases.forEach((caseItem) => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="fw-bold">${caseItem.serial_no}</td>
+                        <td>${caseItem.case_type_number}</td>
+                        <td>${caseItem.party_name}</td>
+                        <td>${caseItem.advocate || 'N/A'}</td>
+                        <td><span class="badge bg-secondary">${caseItem.hearing_type}</span></td>
+                        <td>
+                            ${caseItem.case_cnr ? 
+                                `<button class="btn btn-primary btn-sm view-case-btn" data-cnr="${caseItem.case_cnr}" title="View Case Details">
+                                    <i class="fas fa-eye"></i> View
+                                </button>` : 
+                                '<span class="text-muted">N/A</span>'
+                            }
+                        </td>
+                    `;
+                    resultsTable.appendChild(row);
+                });
+
+                // Add event listeners to view buttons
+                attachViewCaseListeners();
+            }
+            
+            resultsSection.style.display = 'block';
+        }
+
+        // Function to attach event listeners to view case buttons
+        function attachViewCaseListeners() {
+            document.querySelectorAll('.view-case-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const cnr = this.getAttribute('data-cnr');
+                    if (cnr) {
+                        viewCaseDetails(cnr);
+                    }
+                });
+            });
+        }
+        
+        // View case details
+        async function viewCaseDetails(cnr) {
+            showDebugInfo(`Loading case details for CNR: ${cnr}`);
+            showLoading(true);
+            
+            try {
+                const requestData = {
+                    cino: cnr,
+                    hidden_fields: hiddenFields,
+                    captcha_data: captchaData
+                };
+                
+                const response = await fetch('/api/case-details', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayCaseDetails(data.case_details);
+                    showDebugInfo(`Case details loaded successfully for ${cnr}`);
+                } else {
+                    showError('Failed to load case details: ' + data.error);
+                    showDebugInfo('Error loading case details: ' + data.error);
+                }
+            } catch (error) {
+                showError('Error loading case details: ' + error.message);
+                showDebugInfo('Network error loading case details');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function displayCaseDetails(caseDetails) {
+            const caseDetailsSection = document.getElementById('caseDetailsSection');
+            const caseDetailsContent = document.getElementById('caseDetailsContent');
+            
+            // Hide results and show case details
+            document.getElementById('resultsSection').style.display = 'none';
+            caseDetailsSection.style.display = 'block';
+            
+            // Generate HTML for case details
+            let html = '';
+            
+            // Case Information
+            const caseInfo = caseDetails.case_info || {};
+            if (Object.keys(caseInfo).length > 0) {
+                html += `
+                <div class="case-details-section">
+                    <h6><i class="fas fa-info-circle"></i> Case Information</h6>
+                    <div class="row">
+                `;
+                
+                for (const [key, value] of Object.entries(caseInfo)) {
+                    if (value && value !== 'N/A') {
+                        const readableKey = key.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+                        html += `
+                            <div class="col-md-6 mb-2">
+                                <strong>${readableKey}:</strong> ${value}
+                            </div>
+                        `;
+                    }
+                }
+                
+                html += `
+                    </div>
+                </div>
+                `;
+            }
+            
+            // Parties Information
+            const parties = caseDetails.parties || {};
+            if (parties.petitioners && parties.petitioners.length > 0) {
+                html += `
+                <div class="case-details-section">
+                    <h6><i class="fas fa-users"></i> Parties Involved</h6>
+                `;
+                
+                if (parties.petitioners.length > 0) {
+                    html += `
+                    <div class="mb-3">
+                        <strong>Petitioners:</strong>
+                        <ul class="list-group mt-2">
+                    `;
+                    parties.petitioners.forEach(petitioner => {
+                        html += `<li class="list-group-item">${petitioner}</li>`;
+                    });
+                    html += `</ul></div>`;
+                }
+                
+                if (parties.respondents && parties.respondents.length > 0) {
+                    html += `
+                    <div class="mb-3">
+                        <strong>Respondents:</strong>
+                        <ul class="list-group mt-2">
+                    `;
+                    parties.respondents.forEach(respondent => {
+                        html += `<li class="list-group-item">${respondent}</li>`;
+                    });
+                    html += `</ul></div>`;
+                }
+                
+                html += `</div>`;
+            }
+            
+            // Case History
+            const history = caseDetails.history || [];
+            if (history.length > 0) {
+                html += `
+                <div class="case-details-section">
+                    <h6><i class="fas fa-history"></i> Case History</h6>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Judge</th>
+                                    <th>Business Date</th>
+                                    <th>Hearing Date</th>
+                                    <th>Purpose</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                
+                history.forEach(entry => {
+                    html += `
+                    <tr>
+                        <td>${entry.judge || 'N/A'}</td>
+                        <td>${entry.business_date || 'N/A'}</td>
+                        <td>${entry.hearing_date || 'N/A'}</td>
+                        <td>${entry.purpose || 'N/A'}</td>
+                    </tr>
+                    `;
+                });
+                
+                html += `</tbody></table></div></div>`;
+            }
+            
+            // Orders
+            const orders = caseDetails.orders || [];
+            if (orders.length > 0) {
+                html += `
+                <div class="case-details-section">
+                    <h6><i class="fas fa-gavel"></i> Orders</h6>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Order No</th>
+                                    <th>Order Date</th>
+                                    <th>Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                
+                orders.forEach(order => {
+                    html += `
+                    <tr>
+                        <td>${order.order_number || 'N/A'}</td>
+                        <td>${order.order_date || 'N/A'}</td>
+                        <td>${order.order_details || 'N/A'}</td>
+                    </tr>
+                    `;
+                });
+                
+                html += `</tbody></table></div></div>`;
+            }
+            
+            // Additional Sections
+            const sections = caseDetails.sections || [];
+            sections.forEach(section => {
+                if (section.rows && section.rows.length > 0) {
+                    html += `
+                    <div class="case-details-section">
+                        <h6>${section.title}</h6>
+                        <div class="table-responsive">
+                            <table class="table table-striped table-bordered">
+                    `;
+                    
+                    if (section.headers && section.headers.length > 0) {
+                        html += `<thead class="table-dark"><tr>`;
+                        section.headers.forEach(header => {
+                            html += `<th>${header}</th>`;
+                        });
+                        html += `</tr></thead>`;
+                    }
+                    
+                    html += `<tbody>`;
+                    section.rows.forEach(row => {
+                        html += `<tr>`;
+                        row.cells.forEach(cell => {
+                            html += `<td>${cell}</td>`;
+                        });
+                        html += `</tr>`;
+                    });
+                    html += `</tbody></table></div></div>`;
+                }
+            });
+            
+            caseDetailsContent.innerHTML = html;
+            
+            // Store current case details for PDF download
+            currentCaseDetails = caseDetails;
+        }
+
+        // Client-side PDF generation functions
+        function generateCaseListPDF() {
+            showDebugInfo('Generating PDF client-side...');
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Add title
+            doc.setFontSize(16);
+            doc.setTextColor(40, 40, 40);
+            doc.text('New Delhi District Court - Cause List', 105, 15, { align: 'center' });
+            
+            // Add generation date
+            doc.setFontSize(10);
+            doc.setTextColor(100, 100, 100);
+            doc.text(`Generated on: ${new Date().toLocaleString()}`, 105, 22, { align: 'center' });
+            
+            // Add summary
+            doc.setFontSize(12);
+            doc.setTextColor(40, 40, 40);
+            doc.text(`Total Cases: ${currentCases.length}`, 14, 35);
+            
+            let yPosition = 45;
+            
+            // Group cases by hearing type
+            const casesByHearing = {};
+            currentCases.forEach(caseItem => {
+                const hearingType = caseItem.hearing_type || 'Unknown';
+                if (!casesByHearing[hearingType]) {
+                    casesByHearing[hearingType] = [];
+                }
+                casesByHearing[hearingType].push(caseItem);
+            });
+            
+            // Create table for each hearing type
+            Object.keys(casesByHearing).forEach(hearingType => {
+                const hearingCases = casesByHearing[hearingType];
+                
+                // Add hearing type header
+                if (yPosition > 270) {
+                    doc.addPage();
+                    yPosition = 20;
+                }
+                
+                doc.setFontSize(12);
+                doc.setFillColor(44, 62, 80);
+                doc.setTextColor(255, 255, 255);
+                doc.rect(14, yPosition - 5, 182, 7, 'F');
+                doc.text(hearingType, 105, yPosition, { align: 'center' });
+                
+                yPosition += 10;
+                
+                // Table headers
+                doc.setFontSize(8);
+                doc.setFillColor(240, 240, 240);
+                doc.setTextColor(0, 0, 0);
+                doc.rect(14, yPosition, 182, 6, 'F');
+                doc.text('S.No.', 18, yPosition + 4);
+                doc.text('Case Type/Number', 35, yPosition + 4);
+                doc.text('Party Name', 90, yPosition + 4);
+                doc.text('Advocate', 140, yPosition + 4);
+                
+                yPosition += 6;
+                
+                // Case rows
+                hearingCases.forEach(caseItem => {
+                    if (yPosition > 280) {
+                        doc.addPage();
+                        yPosition = 20;
+                        
+                        // Add headers again on new page
+                        doc.setFontSize(8);
+                        doc.setFillColor(240, 240, 240);
+                        doc.rect(14, yPosition, 182, 6, 'F');
+                        doc.text('S.No.', 18, yPosition + 4);
+                        doc.text('Case Type/Number', 35, yPosition + 4);
+                        doc.text('Party Name', 90, yPosition + 4);
+                        doc.text('Advocate', 140, yPosition + 4);
+                        yPosition += 6;
+                    }
+                    
+                    doc.setFontSize(7);
+                    doc.text(caseItem.serial_no || 'N/A', 18, yPosition + 3);
+                    
+                    // Split long text into multiple lines
+                    const caseText = doc.splitTextToSize(caseItem.case_type_number || 'N/A', 40);
+                    const partyText = doc.splitTextToSize(caseItem.party_name || 'N/A', 40);
+                    const advocateText = doc.splitTextToSize(caseItem.advocate || 'N/A', 40);
+                    
+                    const maxLines = Math.max(caseText.length, partyText.length, advocateText.length);
+                    const lineHeight = 3.5;
+                    
+                    // Print case number
+                    caseText.forEach((line, index) => {
+                        doc.text(line, 35, yPosition + 3 + (index * lineHeight));
+                    });
+                    
+                    // Print party name
+                    partyText.forEach((line, index) => {
+                        doc.text(line, 90, yPosition + 3 + (index * lineHeight));
+                    });
+                    
+                    // Print advocate
+                    advocateText.forEach((line, index) => {
+                        doc.text(line, 140, yPosition + 3 + (index * lineHeight));
+                    });
+                    
+                    yPosition += (maxLines * lineHeight) + 2;
+                    
+                    // Add separator line
+                    doc.setDrawColor(200, 200, 200);
+                    doc.line(14, yPosition, 196, yPosition);
+                    yPosition += 3;
+                });
+                
+                yPosition += 10;
+            });
+            
+            // Save the PDF
+            const date = new Date().toISOString().split('T')[0];
+            doc.save(`cause_list_${date}.pdf`);
+            showDebugInfo('PDF generated successfully');
+        }
+
+        function generateCaseDetailsPDF() {
+            showDebugInfo('Generating case details PDF client-side...');
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Add title
+            doc.setFontSize(16);
+            doc.setTextColor(40, 40, 40);
+            doc.text('New Delhi District Court - Case Details', 105, 15, { align: 'center' });
+            
+            // Add generation date and CNR
+            doc.setFontSize(10);
+            doc.setTextColor(100, 100, 100);
+            doc.text(`Generated on: ${new Date().toLocaleString()}`, 105, 22, { align: 'center' });
+            doc.text(`CNR: ${currentCaseDetails.cnr || 'N/A'}`, 105, 28, { align: 'center' });
+            
+            let yPosition = 40;
+            
+            // Case Information
+            if (currentCaseDetails.case_info && Object.keys(currentCaseDetails.case_info).length > 0) {
+                yPosition = addSectionToPDF(doc, 'Case Information', currentCaseDetails.case_info, yPosition);
+            }
+            
+            // Parties Information
+            if (currentCaseDetails.parties) {
+                const parties = currentCaseDetails.parties;
+                let partiesContent = '';
+                
+                if (parties.petitioners && parties.petitioners.length > 0) {
+                    partiesContent += 'Petitioners:\n';
+                    parties.petitioners.forEach(petitioner => {
+                        partiesContent += `• ${petitioner}\n`;
+                    });
+                    partiesContent += '\n';
+                }
+                
+                if (parties.respondents && parties.respondents.length > 0) {
+                    partiesContent += 'Respondents:\n';
+                    parties.respondents.forEach(respondent => {
+                        partiesContent += `• ${respondent}\n`;
+                    });
+                }
+                
+                if (partiesContent) {
+                    yPosition = addTextSectionToPDF(doc, 'Parties Involved', partiesContent, yPosition);
+                }
+            }
+            
+            // Case History
+            if (currentCaseDetails.history && currentCaseDetails.history.length > 0) {
+                yPosition = addTableSectionToPDF(doc, 'Case History', 
+                    ['Judge', 'Business Date', 'Hearing Date', 'Purpose'],
+                    currentCaseDetails.history.map(entry => [
+                        entry.judge || 'N/A',
+                        entry.business_date || 'N/A',
+                        entry.hearing_date || 'N/A',
+                        entry.purpose || 'N/A'
+                    ]), yPosition);
+            }
+            
+            // Orders
+            if (currentCaseDetails.orders && currentCaseDetails.orders.length > 0) {
+                yPosition = addTableSectionToPDF(doc, 'Orders',
+                    ['Order No', 'Order Date', 'Details'],
+                    currentCaseDetails.orders.map(order => [
+                        order.order_number || 'N/A',
+                        order.order_date || 'N/A',
+                        order.order_details || 'N/A'
+                    ]), yPosition);
+            }
+            
+            // Additional Sections
+            if (currentCaseDetails.sections && currentCaseDetails.sections.length > 0) {
+                currentCaseDetails.sections.forEach(section => {
+                    if (section.rows && section.rows.length > 0) {
+                        yPosition = addTableSectionToPDF(doc, section.title,
+                            section.headers || [],
+                            section.rows.map(row => row.cells), yPosition);
+                    }
+                });
+            }
+            
+            // Save the PDF
+            const cnr = currentCaseDetails.cnr || 'case';
+            doc.save(`case_details_${cnr}.pdf`);
+            showDebugInfo('Case details PDF generated successfully');
+        }
+
+        // Helper functions for PDF generation
+        function addSectionToPDF(doc, title, data, yPosition) {
+            if (yPosition > 250) {
+                doc.addPage();
+                yPosition = 20;
+            }
+            
+            doc.setFontSize(12);
+            doc.setTextColor(44, 62, 80);
+            doc.text(title, 14, yPosition);
+            yPosition += 8;
+            
+            doc.setFontSize(9);
+            doc.setTextColor(0, 0, 0);
+            
+            for (const [key, value] of Object.entries(data)) {
+                if (value && value !== 'N/A') {
+                    const readableKey = key.split('_').map(word => 
+                        word.charAt(0).toUpperCase() + word.slice(1)
+                    ).join(' ');
+                    
+                    const line = `${readableKey}: ${value}`;
+                    const lines = doc.splitTextToSize(line, 180);
+                    
+                    lines.forEach(line => {
+                        if (yPosition > 280) {
+                            doc.addPage();
+                            yPosition = 20;
+                        }
+                        doc.text(line, 16, yPosition);
+                        yPosition += 5;
+                    });
+                    yPosition += 2;
+                }
+            }
+            
+            return yPosition + 10;
+        }
+
+        function addTextSectionToPDF(doc, title, content, yPosition) {
+            if (yPosition > 250) {
+                doc.addPage();
+                yPosition = 20;
+            }
+            
+            doc.setFontSize(12);
+            doc.setTextColor(44, 62, 80);
+            doc.text(title, 14, yPosition);
+            yPosition += 8;
+            
+            doc.setFontSize(9);
+            doc.setTextColor(0, 0, 0);
+            
+            const lines = doc.splitTextToSize(content, 180);
+            lines.forEach(line => {
+                if (yPosition > 280) {
+                    doc.addPage();
+                    yPosition = 20;
+                }
+                doc.text(line, 16, yPosition);
+                yPosition += 5;
+            });
+            
+            return yPosition + 10;
+        }
+
+        function addTableSectionToPDF(doc, title, headers, rows, yPosition) {
+            if (yPosition > 220) {
+                doc.addPage();
+                yPosition = 20;
+            }
+            
+            // Section title
+            doc.setFontSize(12);
+            doc.setTextColor(44, 62, 80);
+            doc.text(title, 14, yPosition);
+            yPosition += 8;
+            
+            if (rows.length === 0) {
+                doc.setFontSize(9);
+                doc.setTextColor(100, 100, 100);
+                doc.text('No data available', 16, yPosition);
+                return yPosition + 15;
+            }
+            
+            // Table headers
+            doc.setFontSize(8);
+            doc.setFillColor(240, 240, 240);
+            doc.setTextColor(0, 0, 0);
+            
+            const colWidth = 180 / headers.length;
+            let xPosition = 14;
+            
+            headers.forEach(header => {
+                doc.rect(xPosition, yPosition, colWidth, 6, 'F');
+                const headerText = doc.splitTextToSize(header, colWidth - 4);
+                doc.text(headerText, xPosition + 2, yPosition + 4);
+                xPosition += colWidth;
+            });
+            
+            yPosition += 6;
+            
+            // Table rows
+            doc.setFontSize(7);
+            rows.forEach(row => {
+                if (yPosition > 280) {
+                    doc.addPage();
+                    yPosition = 20;
+                    
+                    // Add headers again on new page
+                    xPosition = 14;
+                    headers.forEach(header => {
+                        doc.rect(xPosition, yPosition, colWidth, 6, 'F');
+                        const headerText = doc.splitTextToSize(header, colWidth - 4);
+                        doc.text(headerText, xPosition + 2, yPosition + 4);
+                        xPosition += colWidth;
+                    });
+                    yPosition += 6;
+                }
+                
+                xPosition = 14;
+                let maxLines = 1;
+                
+                // Calculate maximum lines needed for this row
+                row.forEach(cell => {
+                    const cellText = doc.splitTextToSize(cell.toString(), colWidth - 4);
+                    maxLines = Math.max(maxLines, cellText.length);
+                });
+                
+                // Draw cells
+                row.forEach(cell => {
+                    const cellText = doc.splitTextToSize(cell.toString(), colWidth - 4);
+                    cellText.forEach((line, index) => {
+                        doc.text(line, xPosition + 2, yPosition + 3 + (index * 3));
+                    });
+                    xPosition += colWidth;
+                });
+                
+                yPosition += (maxLines * 3) + 2;
+                
+                // Add separator line
+                if (yPosition < 280) {
+                    doc.setDrawColor(200, 200, 200);
+                    doc.line(14, yPosition, 194, yPosition);
+                    yPosition += 3;
+                }
+            });
+            
+            return yPosition + 10;
+        }
+        
+        function showLoading(show) {
+            document.getElementById('loadingSpinner').style.display = show ? 'block' : 'none';
+        }
+        
+        function showError(message) {
+            const errorAlert = document.getElementById('errorAlert');
+            errorAlert.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${message}`;
+            errorAlert.style.display = 'block';
+        }
+        
+        function hideError() {
+            document.getElementById('errorAlert').style.display = 'none';
+        }
+        
+        function hideResults() {
+            document.getElementById('resultsSection').style.display = 'none';
+        }
+        
+        function showDebugInfo(message) {
+            const debugInfo = document.getElementById('debugInfo');
+            debugInfo.innerHTML = `<small><i class="fas fa-info-circle"></i> ${message}</small>`;
+            debugInfo.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
